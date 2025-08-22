@@ -4,6 +4,7 @@ export default {
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
+  darkMode: 'class',
   theme: {
     extend: {
       colors: {
@@ -26,10 +27,24 @@ export default {
           500: 'hsl(30 90% 55%)',
           600: 'hsl(30 90% 50%)',
         },
-        background: 'hsl(220 15% 95%)',
-        surface: 'hsl(220 20% 98%)',
-        'text-primary': 'hsl(220 15% 20%)',
-        'text-secondary': 'hsl(220 15% 40%)',
+        background: {
+          DEFAULT: 'hsl(220 15% 95%)',
+          dark: 'hsl(220 15% 10%)',
+        },
+        surface: {
+          DEFAULT: 'hsl(220 20% 98%)',
+          dark: 'hsl(220 15% 15%)',
+        },
+        text: {
+          primary: {
+            DEFAULT: 'hsl(220 15% 20%)',
+            dark: 'hsl(220 15% 90%)',
+          },
+          secondary: {
+            DEFAULT: 'hsl(220 15% 40%)',
+            dark: 'hsl(220 15% 70%)',
+          },
+        },
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],
@@ -60,6 +75,9 @@ export default {
         'sm': '0 1px 2px hsla(0, 0%, 0%, 0.05)',
         'md': '0 4px 10px hsla(0, 0%, 0%, 0.1)',
         'lg': '0 12px 28px hsla(0, 0%, 0%, 0.15)',
+        'dark-sm': '0 1px 2px hsla(0, 0%, 0%, 0.3)',
+        'dark-md': '0 4px 10px hsla(0, 0%, 0%, 0.4)',
+        'dark-lg': '0 12px 28px hsla(0, 0%, 0%, 0.6)',
       },
       animation: {
         'fast': '150ms cubic-bezier(0.22,1,0.36,1)',

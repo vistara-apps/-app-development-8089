@@ -1,8 +1,9 @@
 import React from 'react';
 import Card from '../ui/Card';
 import Button from '../ui/Button';
-import { Calendar, DollarSign, Users, Clock } from 'lucide-react';
+import { Calendar, DollarSign, Users, Clock, ChevronRight } from 'lucide-react';
 import { format } from 'date-fns';
+import { cn } from '../../utils/cn';
 
 interface Presale {
   id: string;
@@ -42,14 +43,17 @@ const PresaleListItem: React.FC<PresaleListItemProps> = ({ presale, variant }) =
   };
 
   return (
-    <Card className="p-6 hover:shadow-md transition-shadow">
-      <div className="flex items-start justify-between mb-4">
+    <Card className="p-4 sm:p-6 hover:shadow-md transition-shadow">
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-4">
         <div>
-          <div className="flex items-center space-x-3 mb-2">
+          <div className="flex flex-wrap items-center gap-2 mb-2">
             <h3 className="text-h2 font-semibold text-text-primary">
-              {presale.tokenName} ({presale.tokenSymbol})
+              {presale.tokenName} <span className="text-body">({presale.tokenSymbol})</span>
             </h3>
-            <span className={`px-2 py-1 rounded-full text-caption font-medium ${statusColors[presale.status]}`}>
+            <span className={cn(
+              "px-2 py-1 rounded-full text-caption font-medium",
+              statusColors[presale.status]
+            )}>
               {presale.status.charAt(0).toUpperCase() + presale.status.slice(1)}
             </span>
           </div>
@@ -57,31 +61,31 @@ const PresaleListItem: React.FC<PresaleListItemProps> = ({ presale, variant }) =
             Revolutionary DeFi protocol with innovative staking mechanisms
           </p>
         </div>
-        <div className="text-right">
+        <div className="text-left sm:text-right bg-accent-50 sm:bg-transparent p-2 sm:p-0 rounded-md sm:rounded-none">
           <div className="text-caption text-text-secondary">Discount Available</div>
           <div className="text-h2 font-bold text-accent-500">{presale.discountTier}%</div>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-        <div className="flex items-center space-x-2">
-          <DollarSign className="h-4 w-4 text-text-secondary" />
+      <div className="grid grid-cols-1 xs:grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+        <div className="flex items-center space-x-2 bg-gray-50 p-3 rounded-md">
+          <DollarSign className="h-5 w-5 text-primary-500" />
           <div>
             <div className="text-caption text-text-secondary">Raise Amount</div>
             <div className="font-semibold text-text-primary">{presale.raiseAmount}</div>
           </div>
         </div>
 
-        <div className="flex items-center space-x-2">
-          <Users className="h-4 w-4 text-text-secondary" />
+        <div className="flex items-center space-x-2 bg-gray-50 p-3 rounded-md">
+          <Users className="h-5 w-5 text-primary-500" />
           <div>
             <div className="text-caption text-text-secondary">Max Allocation</div>
             <div className="font-semibold text-text-primary">{presale.allocationLimit}</div>
           </div>
         </div>
 
-        <div className="flex items-center space-x-2">
-          <Calendar className="h-4 w-4 text-text-secondary" />
+        <div className="flex items-center space-x-2 bg-gray-50 p-3 rounded-md">
+          <Calendar className="h-5 w-5 text-primary-500" />
           <div>
             <div className="text-caption text-text-secondary">Start Date</div>
             <div className="font-semibold text-text-primary">
@@ -90,8 +94,8 @@ const PresaleListItem: React.FC<PresaleListItemProps> = ({ presale, variant }) =
           </div>
         </div>
 
-        <div className="flex items-center space-x-2">
-          <Clock className="h-4 w-4 text-text-secondary" />
+        <div className="flex items-center space-x-2 bg-gray-50 p-3 rounded-md">
+          <Clock className="h-5 w-5 text-primary-500" />
           <div>
             <div className="text-caption text-text-secondary">Time Remaining</div>
             <div className="font-semibold text-text-primary">{getTimeRemaining()}</div>
@@ -99,8 +103,8 @@ const PresaleListItem: React.FC<PresaleListItemProps> = ({ presale, variant }) =
         </div>
       </div>
 
-      <div className="flex items-center justify-between">
-        <div className="flex items-center space-x-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="flex flex-col xs:flex-row xs:items-center gap-2 xs:gap-4 bg-gray-50 p-3 rounded-md sm:bg-transparent sm:p-0 sm:rounded-none">
           <div className="text-caption text-text-secondary">
             Your allocation: <span className="font-semibold text-text-primary">Guaranteed</span>
           </div>
@@ -109,14 +113,19 @@ const PresaleListItem: React.FC<PresaleListItemProps> = ({ presale, variant }) =
           </div>
         </div>
         
-        <div className="flex space-x-2">
+        <div className="flex flex-wrap gap-2">
           {presale.status === 'active' && (
-            <Button variant="primary">Participate Now</Button>
+            <Button variant="primary" className="flex-1 sm:flex-auto">
+              Participate Now
+              <ChevronRight className="ml-1 h-4 w-4" />
+            </Button>
           )}
           {presale.status === 'upcoming' && (
-            <Button variant="outline">Set Auto-Deploy</Button>
+            <Button variant="outline" className="flex-1 sm:flex-auto">
+              Set Auto-Deploy
+            </Button>
           )}
-          <Button variant="ghost">View Details</Button>
+          <Button variant="ghost" className="flex-1 sm:flex-auto">View Details</Button>
         </div>
       </div>
     </Card>

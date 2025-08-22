@@ -3,14 +3,57 @@ import Card from '../components/ui/Card';
 import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
 import TransactionStatusIndicator from '../components/automation/TransactionStatusIndicator';
-import { Zap, Settings, Plus, Play, Pause } from 'lucide-react';
+import { Zap, Settings, Plus, Play, Pause, DollarSign, Target, AlertCircle } from 'lucide-react';
+import { useForm } from '../hooks/useForm';
+import { useSuccessNotification, useErrorNotification } from '../hooks/useNotification';
+import LoadingSpinner from '../components/ui/LoadingSpinner';
+import { cn } from '../utils/cn';
 
 const AutomationPage: React.FC = () => {
   const [showCreateForm, setShowCreateForm] = useState(false);
-  const [newConfig, setNewConfig] = useState({
-    presaleId: '',
-    allocationAmount: '',
-    triggerConditions: '',
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const showSuccess = useSuccessNotification();
+  const showError = useErrorNotification();
+
+  const { 
+    values, 
+    errors, 
+    handleChange, 
+    handleBlur,
+    resetForm,
+    submitForm 
+  } = useForm({
+    presaleId: {
+      initialValue: '',
+      required: true,
+      requiredMessage: 'Please select a presale',
+    },
+    allocationAmount: {
+      initialValue: '',
+      required: true,
+      requiredMessage: 'Please enter an allocation amount',
+      validationRules: [
+        {
+          validate: (value) => {
+            const amount = parseFloat(value);
+            return !isNaN(amount) && amount > 0;
+          },
+          message: 'Please enter a valid amount',
+        },
+        {
+          validate: (value) => {
+            const amount = parseFloat(value);
+            return amount <= 10000;
+          },
+          message: 'Maximum allocation is $10,000',
+        },
+      ],
+    },
+    triggerConditions: {
+      initialValue: '',
+      required: true,
+      requiredMessage: 'Please specify trigger conditions',
+    },
   });
 
   const automationConfigs = [
@@ -33,9 +76,28 @@ const AutomationPage: React.FC = () => {
   ];
 
   const handleCreateConfig = () => {
-    console.log('Creating automation config:', newConfig);
+    setIsSubmitting(true);
+    
+    const isValid = submitForm((formValues) => {
+      // Simulate API call
+      setTimeout(() => {
+        console.log('Creating automation config:', formValues);
+        showSuccess('Configuration Created', 'Your automation has been set up successfully');
+        setShowCreateForm(false);
+        resetForm();
+        setIsSubmitting(false);
+      }, 1000);
+    });
+    
+    if (!isValid) {
+      setIsSubmitting(false);
+      showError('Validation Error', 'Please fix the errors in the form');
+    }
+  };
+
+  const handleCancel = () => {
     setShowCreateForm(false);
-    setNewConfig({ presaleId: '', allocationAmount: '', triggerConditions: '' });
+    resetForm();
   };
 
   return (
@@ -48,8 +110,8 @@ const AutomationPage: React.FC = () => {
       </div>
 
       {/* Create New Configuration */}
-      <Card className="p-6">
-        <div className="flex items-center justify-between mb-6">
+      <Card className="p-4 sm:p-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
           <h2 className="text-h2 font-semibold text-text-primary">Automation Configurations</h2>
           <Button onClick={() => setShowCreateForm(!showCreateForm)}>
             <Plus className="h-4 w-4 mr-2" />
@@ -58,35 +120,64 @@ const AutomationPage: React.FC = () => {
         </div>
 
         {showCreateForm && (
-          <div className="border-t pt-6 mt-6 space-y-4">
+          <div className="border-t pt-6 mt-6 space-y-6">
             <h3 className="text-h2 font-semibold text-text-primary">Create New Automation</h3>
             
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <Input
                 label="Presale Selection"
                 placeholder="Select presale..."
-                value={newConfig.presaleId}
-                onChange={(e) => setNewConfig({ ...newConfig, presaleId: e.target.value })}
+                value={values.presaleId}
+                onChange={handleChange('presaleId')}
+                onBlur={handleBlur('presaleId')}
+                error={errors.presaleId}
+                required
+                startIcon={<Target size={18} />}
               />
               
               <Input
                 label="Allocation Amount"
                 placeholder="$0.00"
-                value={newConfig.allocationAmount}
-                onChange={(e) => setNewConfig({ ...newConfig, allocationAmount: e.target.value })}
+                value={values.allocationAmount}
+                onChange={handleChange('allocationAmount')}
+                onBlur={handleBlur('allocationAmount')}
+                error={errors.allocationAmount}
+                required
+                startIcon={<DollarSign size={18} />}
+                helperText="Maximum allocation: $10,000"
               />
             </div>
 
             <Input
               label="Trigger Conditions"
               placeholder="e.g., Min 500 PUMP staked, Gold tier active"
-              value={newConfig.triggerConditions}
-              onChange={(e) => setNewConfig({ ...newConfig, triggerConditions: e.target.value })}
+              value={values.triggerConditions}
+              onChange={handleChange('triggerConditions')}
+              onBlur={handleBlur('triggerConditions')}
+              error={errors.triggerConditions}
+              required
+              startIcon={<AlertCircle size={18} />}
             />
 
-            <div className="flex space-x-3">
-              <Button onClick={handleCreateConfig}>Create Configuration</Button>
-              <Button variant="outline" onClick={() => setShowCreateForm(false)}>
+            <div className="flex flex-wrap gap-3">
+              <Button 
+                onClick={handleCreateConfig}
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? (
+                  <span className="flex items-center">
+                    <LoadingSpinner size="sm" className="mr-2" />
+                    Creating...
+                  </span>
+                ) : (
+                  <>Create Configuration</>
+                )}
+              </Button>
+              <Button 
+                variant="outline" 
+                onClick={handleCancel}
+                disabled={isSubmitting}
+              >
                 Cancel
               </Button>
             </div>
@@ -97,8 +188,8 @@ const AutomationPage: React.FC = () => {
       {/* Active Configurations */}
       <div className="space-y-6">
         {automationConfigs.map((config) => (
-          <Card key={config.id} className="p-6">
-            <div className="flex items-start justify-between mb-4">
+          <Card key={config.id} className="p-4 sm:p-6">
+            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-4">
               <div className="space-y-2">
                 <h3 className="text-h2 font-semibold text-text-primary">{config.presaleName}</h3>
                 <p className="text-body text-text-secondary">
@@ -109,12 +200,13 @@ const AutomationPage: React.FC = () => {
                 </p>
               </div>
               
-              <div className="flex items-center space-x-3">
-                <span className={`px-3 py-1 rounded-full text-caption font-medium ${
+              <div className="flex flex-wrap items-center gap-3">
+                <span className={cn(
+                  "px-3 py-1 rounded-full text-caption font-medium",
                   config.status === 'active' 
                     ? 'bg-green-100 text-green-800' 
                     : 'bg-yellow-100 text-yellow-800'
-                }`}>
+                )}>
                   {config.status.charAt(0).toUpperCase() + config.status.slice(1)}
                 </span>
                 
@@ -132,14 +224,14 @@ const AutomationPage: React.FC = () => {
                   )}
                 </Button>
                 
-                <Button variant="ghost" size="sm">
+                <Button variant="ghost" size="sm" aria-label="Settings">
                   <Settings className="h-4 w-4" />
                 </Button>
               </div>
             </div>
 
             <div className="border-t pt-4">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <TransactionStatusIndicator 
                   variant={config.deploymentStatus as any}
                   message={
@@ -151,7 +243,7 @@ const AutomationPage: React.FC = () => {
                   }
                 />
                 
-                <div className="text-right text-caption text-text-secondary">
+                <div className="text-left sm:text-right text-caption text-text-secondary">
                   <div>Last updated: 2 hours ago</div>
                   <div>Next check: 30 minutes</div>
                 </div>
@@ -162,7 +254,7 @@ const AutomationPage: React.FC = () => {
       </div>
 
       {/* Automation Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
         <Card className="p-6 text-center">
           <Zap className="h-8 w-8 text-primary-500 mx-auto mb-3" />
           <div className="text-h2 font-bold text-text-primary mb-1">8</div>

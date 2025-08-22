@@ -1,29 +1,48 @@
-import React from 'react';
-import { clsx } from 'clsx';
+import React, { forwardRef } from 'react';
+import { cn } from '../../utils/cn';
 
-interface CardProps {
-  variant?: 'default' | 'elevated';
+export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
+  variant?: 'default' | 'elevated' | 'outline' | 'ghost';
   className?: string;
   children: React.ReactNode;
+  as?: React.ElementType;
+  interactive?: boolean;
 }
 
-const Card: React.FC<CardProps> = ({
+const Card = forwardRef<HTMLDivElement, CardProps>(({
   variant = 'default',
   className,
   children,
-}) => {
-  const baseClasses = 'bg-surface rounded-lg border border-gray-200';
+  as: Component = 'div',
+  interactive = false,
+  ...props
+}, ref) => {
+  const baseClasses = 'rounded-lg transition-all';
   
   const variants = {
-    default: 'shadow-sm',
-    elevated: 'shadow-lg',
+    default: 'bg-surface dark:bg-surface-dark border border-gray-200 dark:border-gray-800 shadow-sm dark:shadow-dark-sm',
+    elevated: 'bg-surface dark:bg-surface-dark border border-gray-200 dark:border-gray-800 shadow-lg dark:shadow-dark-lg',
+    outline: 'bg-transparent border border-gray-200 dark:border-gray-800',
+    ghost: 'bg-transparent border-none',
   };
 
+  const interactiveClasses = interactive 
+    ? 'hover:shadow-md dark:hover:shadow-dark-md focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900 cursor-pointer' 
+    : '';
+
   return (
-    <div className={clsx(baseClasses, variants[variant], className)}>
+    <Component
+      ref={ref}
+      className={cn(baseClasses, variants[variant], interactiveClasses, className)}
+      tabIndex={interactive ? 0 : undefined}
+      role={interactive ? 'button' : undefined}
+      {...props}
+    >
       {children}
-    </div>
+    </Component>
   );
-};
+});
+
+Card.displayName = 'Card';
 
 export default Card;
